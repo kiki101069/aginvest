@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AGinvest">
+  <title>AGinvest</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --primary: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 65px; max-width: 600px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 1.4rem; font-weight: 800; }
+    h1 span { color: var(--accent); }
+    .badge { background: rgba(16,185,129,.15); color: var(--accent); border: 1px solid rgba(16,185,129,.3); padding: 4px 10px; border-radius: 20px; font-size: .72rem; font-weight: 700; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 14px; background: var(--card); padding: 5px; border-radius: 14px; }
+    .tab { flex: 1; text-align: center; padding: 10px 2px; font-size: .76rem; font-weight: 600; border-radius: 10px; color: var(--muted); cursor: pointer; border: none; background: transparent; }
+    .tab.active { background: var(--primary); color: #fff; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid #1e293b; }
+    h2 { font-size: .96rem; margin-bottom: 10px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .hero-val { font-size: 2rem; font-weight: 800; color: var(--accent); margin: 4px 0; }
+    .hero-sub { font-size: .8rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 12px; }
+    .stat-box { background: var(--bg); padding: 10px; border-radius: 12px; }
+    .stat-lbl { font-size: .7rem; color: var(--muted); margin-bottom: 3px; }
+    .stat-num { font-size: .94rem; font-weight: 700; }
+    label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
+    input, select, textarea { width: 100%; background: var(--bg); border: 1px solid #334155; color: var(--text); padding: 10px; border-radius: 10px; font-size: .88rem; }
+    textarea { resize: vertical; min-height: 75px; line-height: 1.4; }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    button.btn-main { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: .9rem; margin-top: 12px; cursor: pointer; }
+    button.btn-sm { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: .74rem; cursor: pointer; }
+    .advisor-box { background: linear-gradient(135deg, rgba(59,130,246,.18), rgba(16,185,129,.14)); border: 1px solid rgba(59,130,246,.45); border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+    .advisor-title { font-weight: 800; font-size: .94rem; color: #60a5fa; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .advisor-text { font-size: .86rem; line-height: 1.55; color: #e2e8f0; }
+    .daily-note-card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid rgba(245,158,11,.45); }
+    .daily-note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .daily-note-title { font-weight: 800; font-size: .94rem; color: var(--gold); }
+    .daily-note-display { background: var(--bg); border-left: 3px solid var(--gold); padding: 11px; border-radius: 8px; font-size: .84rem; line-height: 1.5; color: #f1f5f9; margin-bottom: 10px; white-space: pre-wrap; }
+    .news-item { padding: 11px 0; border-bottom: 1px solid #1e293b; }
+    .news-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .news-meta { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+    .sent-pos { color: var(--accent); font-weight: 700; }
+    .sent-neu { color: var(--gold); font-weight: 700; }
+    .news-link { color: #f8fafc; text-decoration: none; font-size: .86rem; line-height: 1.4; display: block; font-weight: 500; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #1e293b; font-size: .84rem; }
+    .tx-item:last-child { border-bottom: none; }
+    .tag-acc { background: rgba(16,185,129,.15); color: var(--accent); padding: 2px 6px; border-radius: 5px; font-size: .68rem; font-weight: 600; }
+    .tag-dist { background: rgba(245,158,11,.15); color: var(--gold); padding: 2px 6px; border-radius: 5px; font-size: .68rem; font-weight: 600; }
+    .chart-box { background: var(--bg); border-radius: 12px; padding: 10px; margin-top: 12px; }
+    .tax-bar { background: var(--bg); padding: 12px; border-radius: 12px; margin-top: 10px; border-left: 4px solid var(--gold); font-size: .83rem; line-height: 1.5; }
+    .risk-meter { background: var(--bg); border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid #334155; }
+    .risk-bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .risk-bar-fill { height: 100%; width: 20%; background: var(--accent); transition: width 0.3s ease; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid #1e293b; font-size: .83rem; line-height: 1.4; }
+    .check-row:last-child { border-bottom: none; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .alert-box { padding: 11px; border-radius: 10px; font-size: .82rem; line-height: 1.45; margin-top: 10px; }
+    .alert-ok { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); color: #a7f3d0; }
+    .alert-warn { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.45); color: #fecaca; }
+    .disclaimer { font-size: .7rem; color: var(--muted); text-align: center; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AG<span>invest</span></h1>
+    <span class="badge" id="jsStatusBadge">Actif • Portugal</span>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="advisor">Conseil IA</button>
+    <button type="button" class="tab" data-tab="risk">Anti-Risque</button>
+    <button type="button" class="tab" data-tab="portfolio">Portefeuille</button>
+    <button type="button" class="tab" data-tab="simulator">Plan DCA</button>
+    <button type="button" class="tab" data-tab="tax">IRS PT</button>
+  </div>
+
+  <!-- ONGLET 1 : CONSEIL IA -->
+  <div id="tab-advisor" class="section active">
+    <div class="advisor-box">
+      <div class="advisor-title">
+        <span>Diagnostic AGinvest Live</span>
+        <span style="color:#10b981;">Climat : Porteur</span>
+      </div>
+      <div class="advisor-text">
+        <strong>Recommandation AGinvest :</strong> Placez vos <strong>100 €</strong> initiaux sur un <strong>ETF MSCI World Capitalisant (IWDA)</strong> via un Plan d'épargne Trade Republic (0 € de frais) et conservez à long terme pour réduire l'impôt portugais à <strong>19,6 %</strong>.
+      </div>
+      <button type="button" class="btn-main" id="btnRefreshNews">Actualiser l'analyse de marché</button>
+    </div>
+
+    <div class="daily-note-card">
+      <div class="daily-note-header">
+        <span class="daily-note-title">Synthèse &amp; Conseil du Jour (9h51)</span>
+        <span style="font-size:.7rem;color:var(--muted)" id="dailyNoteDate">Prêt</span>
+      </div>
+      <div class="daily-note-display" id="dailyNoteDisplay">Collez ci-dessous votre synthèse quotidienne reçue à 9h51 pour la sauvegarder ici.</div>
+      <textarea id="dailyNoteInput" placeholder="Collez ici la synthèse quotidienne reçue à 9h51..."></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button type="button" class="btn-main" id="btnSaveNote" style="margin-top:0;background:var(--gold);color:#0b1120;">Enregistrer</button>
+        <button type="button" class="btn-sm" id="btnClearNote" style="padding:0 14px;">Effacer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Repères Économiques &amp; Marchés</span>
+        <span style="font-size:.72rem;color:var(--muted)">4 repères</span>
+      </h2>
+      <div id="newsFeed"></div>
+    </div>
+  </div>
+
+  <!-- ONGLET 2 : ANTI-RISQUE -->
+  <div id="tab-risk" class="section">
+    <div class="card">
+      <h2>Score de Concentration &amp; Risque</h2>
+      <div class="risk-meter">
+        <div style="display:flex;justify-content:space-between;font-size:.82rem;">
+          <span>Exposition au risque :</span>
+          <strong id="riskScoreLabel" style="color:var(--accent);">Faible (Bien diversifié)</strong>
+        </div>
+        <div class="risk-bar-bg">
+          <div class="risk-bar-fill" id="riskBarFill"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--muted);" id="riskDetailText">
+          100 % de votre portefeuille est sur des ETF mondiaux diversifiés.
+        </div>
+      </div>
+      <div id="concentrationAlert"></div>
+    </div>
+
+    <div class="card">
+      <h2>Checklist Anti-Erreur avant d'investir</h2>
+      <div class="check-row">
+        <input type="checkbox" id="chk1" class="risk-chk">
+        <label for="chk1" style="margin:0;color:var(--text);"><strong>Matelas de sécurité :</strong> Mes économies d'urgence sont à part (horizon &gt; 5 ans).</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk2" class="risk-chk">
+        <label for="chk2" style="margin:0;color:var(--text);"><strong>0 € de frais :</strong> J'utilise un <em>Plan d'épargne</em> Trade Republic (pas un achat ponctuel à 1 €).</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk3" class="risk-chk">
+        <label for="chk3" style="margin:0;color:var(--text);"><strong>Plafond 15 % :</strong> Aucune action individuelle ne dépasse 15 % de mon total.</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk4" class="risk-chk">
+        <label for="chk4" style="margin:0;color:var(--text);"><strong>Sang-froid :</strong> En cas de baisse de 10 %, je ne vends pas dans la panique.</label>
+      </div>
+      <div id="checklistStatus" class="alert-box alert-warn" style="margin-top:12px;">
+        Cochez les 4 règles de sécurité avant de passer un ordre.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Test de Résistance (Krach)</h2>
+      <div class="grid">
+        <div class="stat-box">
+          <div class="stat-lbl">Correction normale (-15 %)</div>
+          <div class="stat-num" style="color:var(--gold);" id="stress15">85,00 €</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Krach majeur (-35 %)</div>
+          <div class="stat-num" style="color:var(--danger);" id="stress35">65,00 €</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 3 : PORTEFEUILLE -->
+  <div id="tab-portfolio" class="section">
+    <div class="card">
+      <div class="hero-sub">Valeur totale de votre portefeuille</div>
+      <div class="hero-val" id="pfTotal">100,00 €</div>
+      <div class="hero-sub" id="pfGain">Plus-value : +0,00 € (0,0 %)</div>
+      <div class="grid">
+        <div class="stat-box">
+          <div class="stat-lbl">Capital investi</div>
+          <div class="stat-num" id="pfInvested">100,00 €</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Impôt PT estimé</div>
+          <div class="stat-num" style="color:var(--gold)" id="pfTax">0,00 €</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Enregistrer un achat</h2>
+      <label>Support d'investissement</label>
+      <select id="assetSelect">
+        <option value="IWDA|ETF MSCI World Acc (IE00B4L5Y983)|Acc|9.0">ETF MSCI World Capitalisant (IWDA) - Risque Modéré</option>
+        <option value="SXR8|ETF S&amp;P 500 Acc (IE00B5BMR087)|Acc|10.5">ETF S&amp;P 500 Capitalisant (SXR8) - Risque Modéré</option>
+        <option value="BNP|BNP Paribas (FR0000131104)|Dist|6.35">BNP Paribas (Action unique - Risque Élevé)</option>
+        <option value="EDP|EDP Energias (PTEDP0AM0009)|Dist|5.30">EDP Energias Portugal (Action unique - Risque Élevé)</option>
+      </select>
+      <div class="row">
+        <div><label>Montant (€)</label><input type="number" id="buyAmount" value="50" min="1" step="5"></div>
+        <div><label>Date d'achat</label><input type="date" id="buyDate"></div>
+      </div>
+      <button type="button" class="btn-main" id="btnAddTx">+ Ajouter au portefeuille</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Mes lignes</span>
+        <button type="button" class="btn-sm" id="btnResetPf">Reset 100€</button>
+      </h2>
+      <div id="txList"></div>
+    </div>
+  </div>
+
+  <!-- ONGLET 4 : PLAN DCA -->
+  <div id="tab-simulator" class="section">
+    <div class="card">
+      <h2>Projection Patrimoine &amp; Impôt PT</h2>
+      <div class="row">
+        <div><label>Départ (€)</label><input type="number" id="simInit" value="100" class="sim-input"></div>
+        <div><label>Ajout / mois (€)</label><input type="number" id="simMonthly" value="50" class="sim-input"></div>
+      </div>
+      <div class="row">
+        <div><label>Durée (années)</label><input type="number" id="simYears" value="10" min="1" max="40" class="sim-input"></div>
+        <div><label>Rendement / an (%)</label><input type="number" id="simRate" value="9" step="0.5" class="sim-input"></div>
+      </div>
+      <div class="chart-box">
+        <svg id="simSvg" viewBox="0 0 360 150" style="width:100%;height:150px;display:block;"></svg>
+      </div>
+      <div class="grid">
+        <div class="stat-box"><div class="stat-lbl">Capital final brut</div><div class="stat-num" style="color:var(--accent)" id="simFinalGross">0 €</div></div>
+        <div class="stat-box"><div class="stat-lbl">Net après impôt PT</div><div class="stat-num" id="simFinalNet">0 €</div></div>
+        <div class="stat-box"><div class="stat-lbl">Taux IRS appliqué</div><div class="stat-num" style="color:var(--gold)" id="simTaxRate">19,6 %</div></div>
+        <div class="stat-box"><div class="stat-lbl">Économie fiscale PT</div><div class="stat-num" style="color:var(--accent)" id="simTaxSaved">+0 €</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 5 : FISCALITÉ PORTUGAL -->
+  <div id="tab-tax" class="section">
+    <div class="card">
+      <h2>Règles Fiscales Portugal (IRS)</h2>
+      <div class="tax-bar"><strong>1. ETF Capitalisant (Acc) :</strong> Au Portugal, tout dividende perçu (BNP Paribas, EDP) est taxé à <strong>28 %</strong> dès son versement. Un ETF <strong>Acc</strong> réinvestit les dividendes automatiquement sans impôt jusqu'à la revente.</div>
+      <div class="tax-bar"><strong>2. Détention longue (Lei n.º 31/2024) :</strong><br>• Moins de 2 ans : <strong>28,0 %</strong><br>• De 2 à 5 ans : <strong>25,2 %</strong> (-10 % d'exonération)<br>• De 5 à 8 ans : <strong>22,4 %</strong> (-20 % d'exonération)<br>• Plus de 8 ans : <strong>19,6 %</strong> (-30 % d'exonération)</div>
+      <div class="tax-bar"><strong>3. Déclaration Modelo 3 :</strong> Entre avril et juin sur le <em>Portal das Finanças</em> (Anexo J pour IBAN étranger Trade Republic).</div>
+    </div>
+  </div>
+
+  <p class="disclaimer">AGinvest — Outil personnel 100 % autonome.</p>
+
+  <script>
+    (function() {
+      var memStore = {};
+      function storeGet(k) {
+        try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+      }
+      function storeSet(k, v) {
+        memStore[k] = v;
+        try { window.localStorage.setItem(k, v); } catch (e) {}
+      }
+      function storeDel(k) {
+        delete memStore[k];
+        try { window.localStorage.removeItem(k); } catch (e) {}
+      }
+
+      var defaultNews = [
+        { source: "Macro Europe", title: "La BCE maintient le cap sur la stabilité des prix et surveille la croissance en zone euro.", link: "https://www.ecb.europa.eu", date: "Actu", sentiment: { label: "Positif", cls: "sent-pos" } },
+        { source: "Marchés Mondiaux", title: "L'indice MSCI World soutenu par la résilience des bénéfices des grandes entreprises mondiales.", link: "https://www.justetf.com", date: "Actu", sentiment: { label: "Positif", cls: "sent-pos" } },
+        { source: "Secteur Bancaire", title: "BNP Paribas poursuit ses rachats d'actions et maintient sa discipline financière.", link: "https://invest.bnpparibas", date: "Actu", sentiment: { label: "Neutre", cls: "sent-neu" } },
+        { source: "Fiscalité Portugal", title: "Rappel IRS : les plus-values sur titres détenus plus de 8 ans bénéficient d'une exonération de 30 %.", link: "https://www.portaldasfinancas.gov.pt", date: "Portugal", sentiment: { label: "Positif", cls: "sent-pos" } }
+      ];
+
+      var todayStr = new Date().toISOString().split("T")[0];
+      var buyDateInput = document.getElementById("buyDate");
+      if (buyDateInput) buyDateInput.value = todayStr;
+
+      var transactions = [{ id: 1, ticker: "IWDA", name: "ETF MSCI World Acc (IE00B4L5Y983)", type: "Acc", amount: 100, currentVal: 100, date: todayStr, rate: 9.0 }];
+      var savedTx = storeGet("aginvest_pt_v4");
+      if (savedTx) {
+        try {
+          var parsed = JSON.parse(savedTx);
+          if (Array.isArray(parsed) && parsed.length > 0) transactions = parsed;
+        } catch (e) {}
+      }
+
+      function openTab(name) {
+        var sections = document.querySelectorAll(".section");
+        for (var i = 0; i < sections.length; i++) {
+          sections[i].classList.remove("active");
+        }
+        var tabs = document.querySelectorAll(".tab");
+        for (var j = 0; j < tabs.length; j++) {
+          tabs[j].classList.remove("active");
+          if (tabs[j].getAttribute("data-tab") === name) {
+            tabs[j].classList.add("active");
+          }
+        }
+        var target = document.getElementById("tab-" + name);
+        if (target) target.classList.add("active");
+        if (name === "simulator") runSimulation();
+        if (name === "risk") evaluateRisk();
+      }
+
+      var tabButtons = document.querySelectorAll(".tab");
+      for (var t = 0; t < tabButtons.length; t++) {
+        tabButtons[t].addEventListener("click", function() {
+          openTab(this.getAttribute("data-tab"));
+        });
+      }
+
+      function renderNews(articles) {
+        var feed = document.getElementById("newsFeed");
+        if (!feed) return;
+        var html = "";
+        for (var k = 0; k < articles.length; k++) {
+          var a = articles[k];
+          html += '<div class="news-item">' +
+            '<div class="news-meta"><span>' + a.source + ' • ' + a.date + '</span><span class="' + a.sentiment.cls + '">' + a.sentiment.label + '</span></div>' +
+            '<a class="news-link" href="' + a.link + '" target="_blank">' + a.title + '</a>' +
+          '</div>';
+        }
+        feed.innerHTML = html;
+      }
+
+      var btnRefresh = document.getElementById("btnRefreshNews");
+      if (btnRefresh) {
+        btnRefresh.addEventListener("click", function() {
+          btnRefresh.innerText = "Analyse actualisée !";
+          renderNews(defaultNews);
+          setTimeout(function() { btnRefresh.innerText = "Actualiser l'analyse de marché"; }, 1200);
+        });
+      }
+
+      function loadDailyNote() {
+        var note = storeGet("aginvest_daily_note");
+        var dt = storeGet("aginvest_daily_note_date");
+        if (note) {
+          document.getElementById("dailyNoteDisplay").innerText = note;
+          document.getElementById("dailyNoteDate").innerText = dt ? "Le " + dt : "Enregistré";
+        }
+      }
+
+      var btnSaveNote = document.getElementById("btnSaveNote");
+      if (btnSaveNote) {
+        btnSaveNote.addEventListener("click", function() {
+          var val = document.getElementById("dailyNoteInput").value.trim();
+          if (!val) return;
+          var nowStr = new Date().toLocaleDateString("fr-FR");
+          storeSet("aginvest_daily_note", val);
+          storeSet("aginvest_daily_note_date", nowStr);
+          document.getElementById("dailyNoteDisplay").innerText = val;
+          document.getElementById("dailyNoteDate").innerText = "Le " + nowStr;
+          document.getElementById("dailyNoteInput").value = "";
+        });
+      }
+
+      var btnClearNote = document.getElementById("btnClearNote");
+      if (btnClearNote) {
+        btnClearNote.addEventListener("click", function() {
+          storeDel("aginvest_daily_note");
+          storeDel("aginvest_daily_note_date");
+          document.getElementById("dailyNoteDisplay").innerText = "Collez ci-dessous votre synthèse quotidienne reçue à 9h51 pour la sauvegarder ici.";
+          document.getElementById("dailyNoteDate").innerText = "Vide";
+        });
+      }
+
+      function updateChecklist() {
+        var c1 = document.getElementById("chk1").checked;
+        var c2 = document.getElementById("chk2").checked;
+        var c3 = document.getElementById("chk3").checked;
+        var c4 = document.getElementById("chk4").checked;
+        var box = document.getElementById("checklistStatus");
+        if (c1 && c2 && c3 && c4) {
+          box.className = "alert-box alert-ok";
+          box.innerHTML = "<strong>Feu vert sécurité :</strong> Toutes vos règles sont validées. Vous pouvez exécuter votre plan d'épargne Trade Republic.";
+        } else {
+          box.className = "alert-box alert-warn";
+          box.innerHTML = "Cochez les 4 règles de sécurité avant de passer un ordre.";
+        }
+      }
+
+      var chks = document.querySelectorAll(".risk-chk");
+      for (var c = 0; c < chks.length; c++) {
+        chks[c].addEventListener("change", updateChecklist);
+      }
+
+      function evaluateRisk() {
+        var totalVal = 0;
+        var singleStockVal = 0;
+        for (var i = 0; i < transactions.length; i++) {
+          var val = typeof transactions[i].currentVal === "number" ? transactions[i].currentVal : transactions[i].amount;
+          totalVal += val;
+          if (transactions[i].ticker !== "IWDA" && transactions[i].ticker !== "SXR8") {
+            singleStockVal += val;
+          }
+        }
+        var singlePct = totalVal > 0 ? (singleStockVal / totalVal) * 100 : 0;
+        var scoreLabel = document.getElementById("riskScoreLabel");
+        var barFill = document.getElementById("riskBarFill");
+        var detail = document.getElementById("riskDetailText");
+        var alertDiv = document.getElementById("concentrationAlert");
+
+        var riskPct = Math.min(95, Math.round(20 + singlePct * 0.75));
+        barFill.style.width = riskPct + "%";
+
+        if (singlePct <= 15) {
+          scoreLabel.innerText = "Faible (Bien diversifié)";
+          scoreLabel.style.color = "#10b981";
+          barFill.style.background = "#10b981";
+          detail.innerText = (100 - singlePct).toFixed(0) + " % en ETF diversifiés • " + singlePct.toFixed(0) + " % en actions individuelles.";
+          alertDiv.innerHTML = '<div class="alert-box alert-ok"><strong>Exposition maîtrisée :</strong> Votre portefeuille respecte le plafond de 15 % par action individuelle.</div>';
+        } else {
+          scoreLabel.innerText = "Élevé (Sur-concentration)";
+          scoreLabel.style.color = "#ef4444";
+          barFill.style.background = "#ef4444";
+          detail.innerText = singlePct.toFixed(0) + " % de votre capital est exposé à des actions individuelles.";
+          alertDiv.innerHTML = '<div class="alert-box alert-warn"><strong>Alerte Risque :</strong> ' + singlePct.toFixed(0) + ' % de votre portefeuille dépend d'actions uniques. Privilégiez l'ETF MSCI World.</div>';
+        }
+
+        document.getElementById("stress15").innerText = (totalVal * 0.85).toFixed(2).replace(".", ",") + " €";
+        document.getElementById("stress35").innerText = (totalVal * 0.65).toFixed(2).replace(".", ",") + " €";
+      }
+
+      function getPortugalTaxRate(y) {
+        return y >= 8 ? 0.196 : y >= 5 ? 0.224 : y >= 2 ? 0.252 : 0.28;
+      }
+
+      function saveAndRender() {
+        storeSet("aginvest_pt_v4", JSON.stringify(transactions));
+        renderPortfolio();
+        evaluateRisk();
+      }
+
+      var btnAddTx = document.getElementById("btnAddTx");
+      if (btnAddTx) {
+        btnAddTx.addEventListener("click", function() {
+          var raw = document.getElementById("assetSelect").value.split("|");
+          var amt = parseFloat(document.getElementById("buyAmount").value);
+          var dt = document.getElementById("buyDate").value;
+          if (!amt || amt <= 0 || !dt) return;
+          transactions.push({ id: Date.now(), ticker: raw[0], name: raw[1], type: raw[2], rate: parseFloat(raw[3]), amount: amt, currentVal: amt, date: dt });
+          saveAndRender();
+        });
+      }
+
+      var btnResetPf = document.getElementById("btnResetPf");
+      if (btnResetPf) {
+        btnResetPf.addEventListener("click", function() {
+          transactions = [{ id: 1, ticker: "IWDA", name: "ETF MSCI World Acc (IE00B4L5Y983)", type: "Acc", amount: 100, currentVal: 100, date: todayStr, rate: 9.0 }];
+          saveAndRender();
+        });
+      }
+
+      var txListEl = document.getElementById("txList");
+      if (txListEl) {
+        txListEl.addEventListener("click", function(e) {
+          var target = e.target;
+          if (!target) return;
+          var action = target.getAttribute("data-action");
+          var id = parseInt(target.getAttribute("data-id"), 10);
+          if (!action || isNaN(id)) return;
+          if (action === "update") {
+            for (var i = 0; i < transactions.length; i++) {
+              if (transactions[i].id === id) {
+                var v = parseFloat(prompt('Valeur actuelle chez votre courtier (€) :', transactions[i].currentVal.toFixed(2)));
+                if (!isNaN(v) && v >= 0) {
+                  transactions[i].currentVal = v;
+                  saveAndRender();
+                }
+                break;
+              }
+            }
+          } else if (action === "delete") {
+            transactions = transactions.filter(function(t) { return t.id !== id; });
+            saveAndRender();
+          }
+        });
+      }
+
+      function renderPortfolio() {
+        var inv = 0, cur = 0, taxTot = 0;
+        var now = new Date();
+        var html = "";
+        for (var i = 0; i < transactions.length; i++) {
+          var tx = transactions[i];
+          var y = Math.max(0, (now - new Date(tx.date)) / 31557600000);
+          var val = typeof tx.currentVal === "number" ? tx.currentVal : tx.amount;
+          var gain = val - tx.amount;
+          var rate = getPortugalTaxRate(y);
+          inv += tx.amount; cur += val; taxTot += gain > 0 ? gain * rate : 0;
+          var tagCls = tx.type === "Acc" ? "tag-acc" : "tag-dist";
+          var col = gain >= 0 ? "var(--accent)" : "var(--danger)";
+          html += '<div class="tx-item">' +
+            '<div style="padding-right:8px;"><strong>' + tx.name + '</strong> <span class="' + tagCls + '">' + tx.type + '</span><br>' +
+            '<span style="color:var(--muted);font-size:.74rem">Achat : ' + tx.amount.toFixed(2) + ' € (' + tx.date + ') • IRS : ' + (rate * 100).toFixed(1) + '%</span></div>' +
+            '<div style="text-align:right;white-space:nowrap;"><strong style="color:' + col + '">' + val.toFixed(2) + ' €</strong><br>' +
+            '<button type="button" class="btn-sm" data-action="update" data-id="' + tx.id + '" style="margin-top:4px;background:var(--primary)">MàJ</button> ' +
+            '<button type="button" class="btn-sm" data-action="delete" data-id="' + tx.id + '" style="margin-top:4px">X</button></div>' +
+          '</div>';
+        }
+        txListEl.innerHTML = html || "<p style='color:var(--muted);font-size:.85rem'>Aucune ligne enregistrée.</p>";
+        var g = cur - inv, pct = inv > 0 ? (g / inv) * 100 : 0;
+        document.getElementById("pfTotal").innerText = cur.toFixed(2).replace(".", ",") + " €";
+        document.getElementById("pfGain").innerText = "Plus-value : " + (g >= 0 ? "+" : "") + g.toFixed(2).replace(".", ",") + " € (" + (pct >= 0 ? "+" : "") + pct.toFixed(1).replace(".", ",") + " %)";
+        document.getElementById("pfInvested").innerText = inv.toFixed(2).replace(".", ",") + " €";
+        document.getElementById("pfTax").innerText = taxTot.toFixed(2).replace(".", ",") + " €";
+      }
+
+      function runSimulation() {
+        var init = parseFloat(document.getElementById("simInit").value) || 0;
+        var mth = parseFloat(document.getElementById("simMonthly").value) || 0;
+        var yrs = Math.max(1, Math.min(40, parseInt(document.getElementById("simYears").value, 10) || 1));
+        var r = Math.pow(1 + ((parseFloat(document.getElementById("simRate").value) || 0) / 100), 1 / 12) - 1;
+        var invS = [], totS = [];
+        var bal = init, inv = init;
+        for (var y = 0; y <= yrs; y++) {
+          invS.push(Math.round(inv));
+          totS.push(Math.round(bal));
+          for (var m = 0; m < 12; m++) { bal = (bal + mth) * (1 + r); inv += mth; }
+        }
+        var gross = totS[yrs], gain = Math.max(0, gross - invS[yrs]), ptRate = getPortugalTaxRate(yrs), tax = gain * ptRate;
+        document.getElementById("simFinalGross").innerText = gross.toLocaleString("fr-FR") + " €";
+        document.getElementById("simFinalNet").innerText = Math.round(gross - tax).toLocaleString("fr-FR") + " €";
+        document.getElementById("simTaxRate").innerText = (ptRate * 100).toFixed(1).replace(".", ",") + " %";
+        document.getElementById("simTaxSaved").innerText = "+" + Math.round((gain * 0.28) - tax).toLocaleString("fr-FR") + " €";
+
+        var svg = document.getElementById("simSvg");
+        var maxV = Math.max(100, gross);
+        var w = 360, h = 150, pad = 15;
+        var ptsTot = [], ptsInv = [];
+        for (var i = 0; i <= yrs; i++) {
+          var x = pad + (i / yrs) * (w - 2 * pad);
+          var yTot = h - pad - (totS[i] / maxV) * (h - 2 * pad);
+          var yInv = h - pad - (invS[i] / maxV) * (h - 2 * pad);
+          ptsTot.push(x.toFixed(1) + "," + yTot.toFixed(1));
+          ptsInv.push(x.toFixed(1) + "," + yInv.toFixed(1));
+        }
+        svg.innerHTML =
+          '<polyline fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4,4" points="' + ptsInv.join(" ") + '"/>' +
+          '<polyline fill="none" stroke="#10b981" stroke-width="3" points="' + ptsTot.join(" ") + '"/>' +
+          '<text x="15" y="14" fill="#10b981" font-size="10" font-family="sans-serif">Total : ' + gross.toLocaleString("fr-FR") + ' €</text>' +
+          '<text x="15" y="27" fill="#3b82f6" font-size="10" font-family="sans-serif">Versé : ' + invS[yrs].toLocaleString("fr-FR") + ' €</text>';
+      }
+
+      var simInputs = document.querySelectorAll(".sim-input");
+      for (var s = 0; s < simInputs.length; s++) {
+        simInputs[s].addEventListener("input", runSimulation);
+      }
+
+      loadDailyNote();
+      renderPortfolio();
+      evaluateRisk();
+      renderNews(defaultNews);
+      var statusBadge = document.getElementById("jsStatusBadge");
+      if (statusBadge) statusBadge.innerText = "Actif • Portugal";
+    })();
+  </script>
+</body>
+</html>
