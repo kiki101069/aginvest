@@ -50,6 +50,14 @@
   </style>
 </head>
 <body>
+    <div id="pinLock" style="position:fixed;inset:0;background:#0b1120;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
+    <h2 style="color:#f8fafc;margin-bottom:8px;">AG<span style="color:#10b981;">invest</span> Privé</h2>
+    <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:16px;">Entrez votre code d'accès personnel</p>
+    <input type="password" id="pinField" inputmode="numeric" placeholder="Code PIN" onkeydown="if(event.key==='Enter')checkPin()" style="max-width:200px;text-align:center;font-size:1.2rem;letter-spacing:4px;margin-bottom:12px;">
+    <button onclick="checkPin()" style="max-width:200px;width:100%;background:#3b82f6;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;">Déverrouiller</button>
+    <p id="pinErr" style="color:#ef4444;font-size:0.8rem;margin-top:10px;"></p>
+  </div>
+
   <header><h1>AG<span>invest</span></h1><span class="badge" id="jsBadge">Bouclier Risque + PT</span></header>
   <div class="tabs">
     <button class="tab active" onclick="openTab('advisor',this)">Conseil IA</button>
@@ -263,6 +271,14 @@
 
     renderTx();
     evalRisk();
+        function checkPin() {
+      if (document.getElementById("pinField").value === "1010") {
+        document.getElementById("pinLock").style.display = "none";
+      } else {
+        document.getElementById("pinErr").innerText = "Code incorrect";
+      }
+    }
+
   </script>
 </body>
 </html>
