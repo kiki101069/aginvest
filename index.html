@@ -271,13 +271,17 @@
 
     renderTx();
     evalRisk();
-        function checkPin() {
-      if (document.getElementById("pinField").value === "1010") {
+      async function checkPin() {
+      var val = document.getElementById("pinField").value;
+      var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
+      var hash = Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+       if (hash === "417d8e36970ae041262992e22dcdd41b90278b7ad7d99bb4c63a79fdc441b59f") {
         document.getElementById("pinLock").style.display = "none";
       } else {
         document.getElementById("pinErr").innerText = "Code incorrect";
       }
     }
+          
 
   </script>
 </body>
