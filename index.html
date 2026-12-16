@@ -327,6 +327,10 @@
       document.getElementById("simNet").innerText = Math.round(bal - tax).toLocaleString("fr-FR") + " €";
       document.getElementById("simTax").innerText = (rate * 100).toFixed(1).replace(".",",") + " %";
       document.getElementById("simSaved").innerText = "+" + Math.round((gain * 0.28) - tax).toLocaleString("fr-FR") + " €";
+            var cScore = parseInt(sGet("ag_clima_score")) || 0;
+      var cTag = cScore >= 1 ? "Climat presse : Porteur." : cScore <= -1 ? "Climat presse : Prudence (achat progressif conseillé)." : "Climat presse : Équilibré.";
+      advEl.innerHTML += "<br><span style='color:#f59e0b;font-weight:700;'>" + cTag + "</span>";
+
     }
 
     renderTx();
