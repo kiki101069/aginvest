@@ -115,7 +115,6 @@
     <div class="card">
       <h2>Enregistrer un achat</h2>
       <label>Support</label>
-      <select id="assetSelect">
           <select id="assetSelect">
         <optgroup label="1. ETF Capitalisants (Optimaux IRS Portugal)">
           <option value="IWDA|ETF MSCI World Acc (IE00B4L5Y983)|Acc">MSCI World Acc (IWDA) — Socle Mondial</option>
@@ -289,7 +288,7 @@
       else if (ent.pct <= -2) { ae.style.borderLeftColor = "var(--gld)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Baisse de <strong>" + ent.pct.toFixed(2) + " %</strong> aujourd'hui. Point d'entrée favorable pour renforcer votre <strong>ETF Monde</strong>."; }
       else if (g > 0) { ae.style.borderLeftColor = "var(--accent)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Portefeuille en gain (<strong>+" + g.toFixed(2) + " €</strong>). Conservez vos ETF capitalisants pour viser le taux réduit IRS Portugal de <strong>19,6 %</strong> après 8 ans."; }
       else { ae.style.borderLeftColor = "var(--pri)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Allocation équilibrée (" + (100 - sp).toFixed(0) + " % ETF Monde). Poursuivez votre plan programmé à 0 € sur Trade Republic."; }
-    }
+    
 
     }
 
