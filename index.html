@@ -334,9 +334,9 @@
       var climEl = document.getElementById("liveClima");
       climEl.innerText = "Recherche en cours...";
 
-                 var feeds = [
-        { name: "Économie FR", url: "https://" + "https://google.com" },
-        { name: "Economia PT", url: "https://" + "https://google.com" }
+                      var feeds = [
+        { name: "Économie FR", url: atob("aHR0cHM6Ly9uZXdzLmdvb2dsZS5jb20vcnNzL3RvcGljcy9DQUFRaUloS0JFTkNBUW9UQWhBSkVnZ0RUVzlDQUJnQktnb0lDSFF4U1V3QUtBRV9DaG9JVTNWd1pYSm1iM0o1TFd0aGRHaGZibTkwYVc5dVgzVnlaQ2dBUkFBLz9obD1mciZnbD1GUiZjZWlkPUZSOmZy") },
+        { name: "Economia PT", url: atob("aHR0cHM6Ly9uZXdzLmdvb2dsZS5jb20vcnNzL3RvcGljcy9DQUFRaUloS0JFTkNBUW9UQWhBSkVnZ0RUVzlDQUJnQktnb0lDSFF4U1V3QUtBRV9DaG9JVTNWd1pYSm1iM0o1TFd0aGRHaGZibTkwYVc5dVgzVnlaQ2dBUkFBLz9obD1wdC1QVCZnbD1QVCZjZWlkPVBUOnB0LTE1MA==") }
       ];
 
       var items = [];
@@ -344,7 +344,8 @@
 
       for (var i = 0; i < feeds.length; i++) {
         try {
-          var api = "https://" + "https://rss2json.com" + encodeURIComponent(feeds[i].url);
+          var api = atob("aHR0cHM6Ly9hcGkucnNzMmpzb24uY29tL3YxL2FwaS5qc29uP3Jzc191cmw9") + encodeURIComponent(feeds[i].url);
+
  
 
           var res = await fetch(api);
