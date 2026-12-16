@@ -397,7 +397,8 @@
     }
 
     async function checkPin() {
-      var val = document.getElementById("pinField").value;
+            var val = document.getElementById("pinField").value.trim();
+
       var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
       var hash = Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
       if (hash === "417d8e35970ae841762992e27dcdd41b90278b7ad7d99bb4c61a79fdc441b59f") {
