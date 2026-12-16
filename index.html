@@ -334,7 +334,7 @@
       var climEl = document.getElementById("liveClima");
       climEl.innerText = "Scan de 8 journaux...";
 
-      var feeds = [
+            var feeds = [
         { name: "Investing FR", url: "https://investing.com" },
         { name: "BFM Bourse", url: "https://tradingsat.com" },
         { name: "Les Échos", url: "https://lesechos.fr" },
@@ -351,6 +351,7 @@
       await Promise.all(feeds.map(async function(f) {
         try {
           var r = await fetch("https://rss2json.com" + encodeURIComponent(f.url));
+
           var d = await r.json();
           if (d.status === "ok" && Array.isArray(d.items) && d.items.length > 0) {
             activeSources++;
@@ -407,10 +408,6 @@
       }
     }
 
-     else {
-        document.getElementById("pinErr").innerText = "Code incorrect";
-      }
-    }
           
 
   </script>
