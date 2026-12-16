@@ -292,7 +292,10 @@
       else if (ent.pct <= -2) { ae.style.borderLeftColor = "var(--gld)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Baisse de <strong>" + ent.pct.toFixed(2) + " %</strong> aujourd'hui. Point d'entrée favorable pour renforcer votre <strong>ETF Monde</strong>."; }
       else if (g > 0) { ae.style.borderLeftColor = "var(--accent)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Portefeuille en gain (<strong>+" + g.toFixed(2) + " €</strong>). Conservez vos ETF capitalisants pour viser le taux réduit IRS Portugal de <strong>19,6 %</strong> après 8 ans."; }
       else { ae.style.borderLeftColor = "var(--pri)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Allocation équilibrée (" + (100 - sp).toFixed(0) + " % ETF Monde). Poursuivez votre plan programmé à 0 € sur Trade Republic."; }
-    
+          var cScore = parseInt(sGet("ag_clima_score")) || 0;
+      var cTag = cScore >= 1 ? "Climat presse : Porteur." : cScore <= -1 ? "Climat presse : Prudence (opportunité d'achat progressif)." : "Climat presse : Équilibré.";
+      advEl.innerHTML += "<br><span style='color:var(--gold);font-weight:700;'>" + cTag + "</span>";
+
 
     }
 
@@ -383,6 +386,8 @@
           climEl.innerText = "Climat : Équilibré"; climEl.style.color = "var(--gold)";
           advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " actualités) :</strong> Marchés en phase d'observation. Action AGinvest : poursuivez vos achats réguliers (DCA) sur l'<strong>ETF MSCI World Acc</strong> en gardant vos actions individuelles sous 15 %.";
         }
+        sSet("ag_clima_score", score);
+        renderTx();
 
         sSet("ag_auto_brief", advice);
         noteEl.innerHTML = advice;
