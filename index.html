@@ -104,6 +104,9 @@
       <div class="hero-sub">Valeur totale de votre portefeuille</div>
       <div class="hero-val" id="pfTotal">100,00 €</div>
       <div class="hero-sub" id="pfGain">Plus-value : +0,00 € (0,0 %)</div>
+            <div class="hero-sub" id="pfDaily" style="margin-top:4px;font-weight:700;">Aujourd'hui : 0,00 € (0,00 %)</div>
+      <div id="pfAdvice" style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(59,130,246,0.12);border-left:3px solid var(--primary);font-size:0.8rem;line-height:1.45;color:#e2e8f0;">Conseil : Mettez à jour vos prix pour actualiser le diagnostic.</div>
+
       <div class="grid">
         <div class="stat-box"><div class="stat-lbl">Capital investi</div><div class="stat-num" id="pfInvested">100,00 €</div></div>
         <div class="stat-box"><div class="stat-lbl">Impôt PT estimé</div><div class="stat-num" style="color:var(--gold)" id="pfTax">0,00 €</div></div>
@@ -113,11 +116,25 @@
       <h2>Enregistrer un achat</h2>
       <label>Support</label>
       <select id="assetSelect">
-        <option value="IWDA|ETF MSCI World Acc (IE00B4L5Y983)|Acc">ETF MSCI World Capitalisant (IWDA) - Optimal PT</option>
-        <option value="SXR8|ETF S&P 500 Acc (IE00B5BMR087)|Acc">ETF S&P 500 Capitalisant (SXR8) - Optimal PT</option>
-        <option value="BNP|BNP Paribas (FR0000131104)|Dist">BNP Paribas (Action dividende)</option>
-        <option value="EDP|EDP Energias (PTEDP0AM0009)|Dist">EDP Energias Portugal (Dividende)</option>
+          <select id="assetSelect">
+        <optgroup label="1. ETF Capitalisants (Optimaux IRS Portugal)">
+          <option value="IWDA|ETF MSCI World Acc (IE00B4L5Y983)|Acc">MSCI World Acc (IWDA) — Socle Mondial</option>
+          <option value="SXR8|ETF S&P 500 Acc (IE00B5BMR087)|Acc">S&P 500 Acc (SXR8) — Grandes Entreprises US</option>
+          <option value="MEUD|ETF STOXX Europe 600 Acc (LU0908500753)|Acc">STOXX Europe 600 Acc — Leaders Européens</option>
+          <option value="IS3N|ETF Emerging Markets Acc (IE00BKM4GZ66)|Acc">MSCI Emerging Markets Acc — Asie & Émergents</option>
+        </optgroup>
+        <optgroup label="2. Protection & Matières Premières">
+          <option value="SGLD|Invesco Physical Gold (IE00B579F325)|Acc">Or Physique ETC (SGLD) — Bouclier Anti-Crise</option>
+          <option value="XEON|ETF Taux Monétaire Euro Acc (LU0290358497)|Acc">Monétaire Euro Overnight (XEON) — Réserve Cash</option>
+        </optgroup>
+        <optgroup label="3. Actions Individuelles (Max 15 % du portefeuille)">
+          <option value="BNP|BNP Paribas (FR0000131104)|Dist">BNP Paribas — Dividende ~6,3 %</option>
+          <option value="EDP|EDP Energias Portugal (PTEDP0AM0009)|Dist">EDP Portugal — Énergie & Réseaux</option>
+          <option value="TTE|TotalEnergies (FR0000120271)|Dist">TotalEnergies — Énergie & Dividende ~5,5 %</option>
+          <option value="NVDA|Nvidia Corp (US67066G1040)|Dist">Nvidia — Intelligence Artificielle</option>
+        </optgroup>
       </select>
+
       <div class="row">
         <div><label>Montant (€)</label><input type="number" id="buyAmount" value="50"></div>
         <div><label>Date</label><input type="date" id="buyDate"></div>
@@ -129,6 +146,10 @@
       <div id="txList"></div>
     </div>
   </div>
+    <div class="card">
+      <h2>Journal quotidien (Gains / Pertes)</h2>
+      <div id="dailyLog" style="font-size:0.82rem;color:var(--muted);">Cliquez sur MàJ après la clôture pour enregistrer la variation du jour.</div>
+    </div>
 
   <div id="simulator" class="section">
     <div class="card">
@@ -232,11 +253,44 @@
         inv += t.amount; cur += t.val; tax += g > 0 ? g * r : 0;
         return '<div class="tx-item"><div><strong>'+t.name+'</strong> <span class="'+(t.type==="Acc"?"tag-acc":"tag-dist")+'">'+t.type+'</span><br><span style="color:var(--muted);font-size:.74rem">Achat : '+t.amount.toFixed(2)+' € ('+t.date+')</span></div><div style="text-align:right"><strong>'+t.val.toFixed(2)+' €</strong><br><button class="btn-sm" onclick="updVal('+t.id+')">MàJ</button> <button class="btn-sm" onclick="delTx('+t.id+')">X</button></div></div>';
       }).join("");
-      var g = cur - inv;
+            var g = cur - inv;
       document.getElementById("pfTotal").innerText = cur.toFixed(2).replace(".",",") + " €";
-      document.getElementById("pfGain").innerText = "Plus-value : " + (g>=0?"+":"") + g.toFixed(2).replace(".",",") + " €";
+      document.getElementById("pfGain").innerText = "Plus-value totale : " + (g>=0?"+":"") + g.toFixed(2).replace(".",",") + " €";
       document.getElementById("pfInvested").innerText = inv.toFixed(2).replace(".",",") + " €";
       document.getElementById("pfTax").innerText = tax.toFixed(2).replace(".",",") + " €";
+
+      var td = new Date().toLocaleDateString("fr-FR");
+      var hist = JSON.parse(sGet("ag_daily_hist")) || [];
+      if (hist.length === 0) { hist.push({ date: td, total: cur, diff: 0, pct: 0 }); }
+      else {
+        var lst = hist[hist.length - 1];
+        if (lst.date === td) {
+          var prv = hist.length > 1 ? hist[hist.length - 2].total : inv;
+          lst.total = cur; lst.diff = cur - prv; lst.pct = prv > 0 ? (lst.diff / prv) * 100 : 0;
+        } else {
+          var df = cur - lst.total, pc = lst.total > 0 ? (df / lst.total) * 100 : 0;
+          hist.push({ date: td, total: cur, diff: df, pct: pc });
+        }
+      }
+      if (hist.length > 15) hist = hist.slice(hist.length - 15);
+      sSet("ag_daily_hist", JSON.stringify(hist));
+
+      var ent = hist[hist.length - 1], de = document.getElementById("pfDaily");
+      de.style.color = ent.diff >= 0 ? "var(--accent)" : "var(--danger)";
+      de.innerText = "Aujourd'hui : " + (ent.diff >= 0 ? "+" : "") + ent.diff.toFixed(2).replace(".",",") + " € (" + (ent.pct >= 0 ? "+" : "") + ent.pct.toFixed(2).replace(".",",") + " %)";
+      document.getElementById("dailyLog").innerHTML = hist.slice().reverse().map(function(h) {
+        var c = h.diff >= 0 ? "var(--accent)" : "var(--danger)";
+        return '<div class="tx-item"><span>' + h.date + ' — Total : <strong>' + h.total.toFixed(2).replace(".",",") + ' €</strong></span><span style="color:' + c + ';font-weight:700">' + (h.diff >= 0 ? "+" : "") + h.diff.toFixed(2).replace(".",",") + ' € (' + (h.pct >= 0 ? "+" : "") + h.pct.toFixed(2).replace(".",",") + ' %)</span></div>';
+      }).join("");
+
+      var sv = 0; txs.forEach(function(t) { if (t.type === "Dist") sv += t.val; });
+      var sp = cur > 0 ? (sv / cur) * 100 : 0, ae = document.getElementById("pfAdvice");
+      if (sp > 15) { ae.style.borderLeftColor = "var(--danger)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Actions à dividende à <strong>" + sp.toFixed(0) + " %</strong> (plafond 15 %, taxées à 28 % au Portugal). Renforcez l'<strong>ETF MSCI World Acc</strong>."; }
+      else if (ent.pct <= -2) { ae.style.borderLeftColor = "var(--gld)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Baisse de <strong>" + ent.pct.toFixed(2) + " %</strong> aujourd'hui. Point d'entrée favorable pour renforcer votre <strong>ETF Monde</strong>."; }
+      else if (g > 0) { ae.style.borderLeftColor = "var(--accent)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Portefeuille en gain (<strong>+" + g.toFixed(2) + " €</strong>). Conservez vos ETF capitalisants pour viser le taux réduit IRS Portugal de <strong>19,6 %</strong> après 8 ans."; }
+      else { ae.style.borderLeftColor = "var(--pri)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Allocation équilibrée (" + (100 - sp).toFixed(0) + " % ETF Monde). Poursuivez votre plan programmé à 0 € sur Trade Republic."; }
+    }
+
     }
 
     function evalRisk() {
