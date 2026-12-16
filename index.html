@@ -328,45 +328,37 @@
 
     renderTx();
     evalRisk();
-            async function autoBriefing() {
+               async function autoBriefing() {
       var noteEl = document.getElementById("savedNote");
       var headEl = document.getElementById("liveHeadlines");
       var climEl = document.getElementById("liveClima");
-      climEl.innerText = "Scan de la presse...";
+      climEl.innerText = "Recherche en cours...";
 
       var feeds = [
-        { name: "Investing FR", url: "https://investing.com" },
-        { name: "BFM Bourse", url: "https://tradingsat.com" },
-        { name: "ECO Portugal", url: "https://sapo.pt" },
-        { name: "Yahoo Finance", url: "https://yahoo.com" }
+        { name: "Économie FR", url: "https://google.com" },
+        { name: "Economia PT", url: "https://google.com" }
       ];
 
       var items = [];
-      var activeSources = 0;
+      var sourcesOk = 0;
 
-      await Promise.all(feeds.map(async function(f) {
+      for (var i = 0; i < feeds.length; i++) {
         try {
-          var proxy = "https://allorigins.win" + encodeURIComponent(f.url);
-          var r = await fetch(proxy);
-          var d = await r.json();
-          if (d && d.contents) {
-            var xml = new DOMParser().parseFromString(d.contents, "text/xml");
-            var entries = xml.querySelectorAll("item");
-            if (entries.length > 0) {
-              activeSources++;
-              for (var i = 0; i < Math.min(2, entries.length); i++) {
-                var t = entries[i].querySelector("title");
-                var l = entries[i].querySelector("link");
-                if (t) items.push({ src: f.name, title: t.textContent.trim(), link: l ? l.textContent.trim() : "#" });
-              }
-            }
+          var api = "https://rss2json.com" + encodeURIComponent(feeds[i].url);
+          var res = await fetch(api);
+          var data = await res.json();
+          if (data && data.status === "ok" && Array.isArray(data.items)) {
+            sourcesOk++;
+            data.items.slice(0, 4).forEach(function(it) {
+              items.push({ src: feeds[i].name, title: it.title, link: it.link });
+            });
           }
         } catch (e) {}
-      }));
+      }
 
       if (items.length > 0) {
-        var pos = ["hausse","record","croissance","rebond","bénéfice","gain","baisse des taux","optimisme","progression","alta","subida","lucro","crescimento","rally","surge","rise","growth"];
-        var neg = ["chute","krach","récession","inflation","crise","baisse","perte","risque","taux élevés","tension","repli","queda","descida","prejuízo","juros altos","drop","fall","slump","recession"];
+        var pos = ["hausse","record","croissance","rebond","bénéfice","gain","baisse des taux","optimisme","progression","alta","subida","lucro","crescimento","descida de juros"];
+        var neg = ["chute","krach","récession","inflation","crise","baisse","perte","risque","taux élevés","tension","repli","queda","descida","prejuízo","juros altos"];
         var score = 0;
         items.forEach(function(it) {
           var t = it.title.toLowerCase();
@@ -377,23 +369,23 @@
         var nowStr = new Date().toLocaleDateString("fr-FR") + " à " + new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
         var advice = "";
         if (score >= 1) {
-          climEl.innerText = "Climat : Porteur (" + activeSources + " médias)"; climEl.style.color = "var(--accent)";
-          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " dépêches analysées) :</strong> Dynamique positive sur les places financières. Action AGinvest : maintenez votre Plan d'épargne programmé (0 € de frais) sur l'<strong>ETF MSCI World Acc (IWDA)</strong> et conservez à long terme pour l'avantage fiscal IRS Portugal (19,6 %).";
+          climEl.innerText = "Climat : Porteur"; climEl.style.color = "var(--accent)";
+          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " actualités) :</strong> Dynamique positive sur les marchés. Action AGinvest : maintenez votre Plan d'épargne programmé (0 € de frais) sur l'<strong>ETF MSCI World Acc (IWDA)</strong> et conservez à long terme pour l'avantage fiscal IRS Portugal (19,6 %).";
         } else if (score <= -1) {
-          climEl.innerText = "Climat : Prudence (" + activeSources + " médias)"; climEl.style.color = "var(--danger)";
-          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " dépêches analysées) :</strong> Tensions et prudence dominent l'actualité économique mondiale et européenne. Action AGinvest : ne vendez pas vos parts ; profitez d'un éventuel repli pour renforcer votre <strong>ETF Monde</strong> à meilleur prix.";
+          climEl.innerText = "Climat : Prudence"; climEl.style.color = "var(--danger)";
+          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " actualités) :</strong> Volatilité et prudence détectées. Action AGinvest : ne vendez pas vos parts ; profitez d'un éventuel repli pour renforcer votre <strong>ETF Monde</strong> à meilleur prix.";
         } else {
-          climEl.innerText = "Climat : Équilibré (" + activeSources + " médias)"; climEl.style.color = "var(--gold)";
-          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " dépêches analysées) :</strong> Marchés partagés entre croissance et attentes sur les taux. Action AGinvest : poursuivez vos achats réguliers (DCA) sur l'<strong>ETF MSCI World Acc</strong> en respectant le plafond de 15 % par action individuelle.";
+          climEl.innerText = "Climat : Équilibré"; climEl.style.color = "var(--gold)";
+          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " actualités) :</strong> Marchés en phase d'observation. Action AGinvest : poursuivez vos achats réguliers (DCA) sur l'<strong>ETF MSCI World Acc</strong> en gardant vos actions individuelles sous 15 %.";
         }
 
         sSet("ag_auto_brief", advice);
         noteEl.innerHTML = advice;
-        headEl.innerHTML = "<strong>Revue de presse en direct (" + activeSources + " sources) :</strong><br>" + items.slice(0, 8).map(function(it) {
+        headEl.innerHTML = "<strong>Actualités économiques en direct :</strong><br>" + items.slice(0, 6).map(function(it) {
           return "• <span style='color:var(--gold);font-weight:700;'>[" + it.src + "]</span> <a href='" + it.link + "' target='_blank' style='color:#93c5fd;text-decoration:none;'>" + it.title + "</a>";
         }).join("<br>");
       } else {
-        climEl.innerText = "Mode hors-ligne";
+        climEl.innerText = "Flux indisponible";
         if (sGet("ag_auto_brief")) noteEl.innerHTML = sGet("ag_auto_brief");
       }
     }
