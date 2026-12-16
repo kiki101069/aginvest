@@ -293,7 +293,7 @@
       else if (g > 0) { ae.style.borderLeftColor = "var(--accent)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Portefeuille en gain (<strong>+" + g.toFixed(2) + " €</strong>). Conservez vos ETF capitalisants pour viser le taux réduit IRS Portugal de <strong>19,6 %</strong> après 8 ans."; }
       else { ae.style.borderLeftColor = "var(--pri)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Allocation équilibrée (" + (100 - sp).toFixed(0) + " % ETF Monde). Poursuivez votre plan programmé à 0 € sur Trade Republic."; }
           var cScore = parseInt(sGet("ag_clima_score")) || 0;
-      var cTag = cScore >= 1 ? "Climat presse : Porteur." : cScore <= -1 ? "Climat presse : Prudence (opportunité d'achat progressif)." : "Climat presse : Équilibré.";
+          var cTag = cScore >= 1 ? "Climat presse : Porteur." : cScore <= -1 ? "Climat presse : Prudence (opportunité d'achat progressif)." : "Climat presse : Équilibré.";
       advEl.innerHTML += "<br><span style='color:var(--gold);font-weight:700;'>" + cTag + "</span>";
 
 
@@ -386,15 +386,15 @@
           climEl.innerText = "Climat : Équilibré"; climEl.style.color = "var(--gold)";
           advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " actualités) :</strong> Marchés en phase d'observation. Action AGinvest : poursuivez vos achats réguliers (DCA) sur l'<strong>ETF MSCI World Acc</strong> en gardant vos actions individuelles sous 15 %.";
         }
-        sSet("ag_clima_score", score);
-        renderTx();
-
+               sSet("ag_clima_score", score);
         sSet("ag_auto_brief", advice);
         noteEl.innerHTML = advice;
         headEl.innerHTML = "<strong>Actualités économiques en direct :</strong><br>" + items.slice(0, 6).map(function(it) {
           return "• <span style='color:var(--gold);font-weight:700;'>[" + it.src + "]</span> <a href='" + it.link + "' target='_blank' style='color:#93c5fd;text-decoration:none;'>" + it.title + "</a>";
         }).join("<br>");
+        renderTx();
       } else {
+
         climEl.innerText = "Flux indisponible";
         if (sGet("ag_auto_brief")) noteEl.innerHTML = sGet("ag_auto_brief");
       }
