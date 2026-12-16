@@ -286,16 +286,25 @@
         return '<div class="tx-item"><span>' + h.date + ' — Total : <strong>' + h.total.toFixed(2).replace(".",",") + ' €</strong></span><span style="color:' + c + ';font-weight:700">' + (h.diff >= 0 ? "+" : "") + h.diff.toFixed(2).replace(".",",") + ' € (' + (h.pct >= 0 ? "+" : "") + h.pct.toFixed(2).replace(".",",") + ' %)</span></div>';
       }).join("");
 
-      var sv = 0; txs.forEach(function(t) { if (t.type === "Dist") sv += t.val; });
+            var sv = 0; txs.forEach(function(t) { if (t.type === "Dist") sv += t.val; });
       var sp = cur > 0 ? (sv / cur) * 100 : 0, ae = document.getElementById("pfAdvice");
-      if (sp > 15) { ae.style.borderLeftColor = "var(--danger)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Actions à dividende à <strong>" + sp.toFixed(0) + " %</strong> (plafond 15 %, taxées à 28 % au Portugal). Renforcez l'<strong>ETF MSCI World Acc</strong>."; }
-      else if (ent.pct <= -2) { ae.style.borderLeftColor = "var(--gld)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Baisse de <strong>" + ent.pct.toFixed(2) + " %</strong> aujourd'hui. Point d'entrée favorable pour renforcer votre <strong>ETF Monde</strong>."; }
-      else if (g > 0) { ae.style.borderLeftColor = "var(--accent)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Portefeuille en gain (<strong>+" + g.toFixed(2) + " €</strong>). Conservez vos ETF capitalisants pour viser le taux réduit IRS Portugal de <strong>19,6 %</strong> après 8 ans."; }
-      else { ae.style.borderLeftColor = "var(--pri)"; ae.innerHTML = "<strong>Conseil AGinvest :</strong> Allocation équilibrée (" + (100 - sp).toFixed(0) + " % ETF Monde). Poursuivez votre plan programmé à 0 € sur Trade Republic."; }
-         
+      if (sp > 15) {
+        ae.style.borderLeftColor = "#ef4444";
+        ae.innerHTML = "<strong>Conseil AGinvest :</strong> Actions à dividende à <strong>" + sp.toFixed(0) + " %</strong> (plafond 15 %, taxées à 28 % au Portugal). Renforcez l'<strong>ETF MSCI World Acc</strong>.";
+      } else if (ent.pct <= -2) {
+        ae.style.borderLeftColor = "#f59e0b";
+        ae.innerHTML = "<strong>Conseil AGinvest :</strong> Baisse de <strong>" + ent.pct.toFixed(2) + " %</strong> aujourd'hui. Point d'entrée favorable pour renforcer votre <strong>ETF Monde</strong>.";
+      } else if (g > 0) {
+        ae.style.borderLeftColor = "#10b981";
+        ae.innerHTML = "<strong>Conseil AGinvest :</strong> Portefeuille en gain (<strong>+" + g.toFixed(2) + " €</strong>). Conservez vos ETF capitalisants pour viser le taux réduit IRS Portugal de <strong>19,6 %</strong> après 8 ans.";
+      } else {
+        ae.style.borderLeftColor = "#3b82f6";
+        ae.innerHTML = "<strong>Conseil AGinvest :</strong> Allocation équilibrée (" + (100 - sp).toFixed(0) + " % ETF Monde). Poursuivez votre plan programmé à 0 € sur Trade Republic.";
+      }
       var cScore = parseInt(sGet("ag_clima_score")) || 0;
       var cTag = cScore >= 1 ? "Climat presse : Porteur." : cScore <= -1 ? "Climat presse : Prudence (achat progressif conseillé)." : "Climat presse : Équilibré.";
-      advEl.innerHTML += "<br><span style='color:#f59e0b;font-weight:700;'>" + cTag + "</span>";
+      ae.innerHTML += "<br><span style='color:#f59e0b;font-weight:700;'>" + cTag + "</span>";
+
 
 
     }
