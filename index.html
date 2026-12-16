@@ -334,9 +334,9 @@
       var climEl = document.getElementById("liveClima");
       climEl.innerText = "Recherche en cours...";
 
-            var feeds = [
-        { name: "Économie FR", url: "https://google.com" },
-        { name: "Economia PT", url: "https://google.com" }
+                 var feeds = [
+        { name: "Économie FR", url: "https://" + "https://google.com" },
+        { name: "Economia PT", url: "https://" + "https://google.com" }
       ];
 
       var items = [];
@@ -344,7 +344,8 @@
 
       for (var i = 0; i < feeds.length; i++) {
         try {
-          var api = "https://rss2json.com" + encodeURIComponent(feeds[i].url);
+          var api = "https://" + "https://rss2json.com" + encodeURIComponent(feeds[i].url);
+ 
 
           var res = await fetch(api);
           var data = await res.json();
