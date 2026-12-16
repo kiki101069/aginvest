@@ -73,12 +73,16 @@
       <div class="advisor-text" id="diagText">Placez vos <strong>100 €</strong> initiaux sur un <strong>ETF MSCI World Capitalisant (IWDA)</strong> via un Plan d'épargne Trade Republic (0 € de frais) et conservez à long terme pour réduire l'impôt portugais à <strong>19,6 %</strong>.</div>
       <button class="btn-main" onclick="cycleClima()">Changer le scénario de marché</button>
     </div>
-    <div class="daily-box">
-      <div class="advisor-title" style="color:var(--gold)"><span>Synthèse & Conseil du Jour (9h51)</span></div>
-      <div class="saved-note" id="savedNote">Collez ci-dessous votre synthèse quotidienne reçue à 9h51.</div>
-      <textarea id="noteInput" placeholder="Collez ici la synthèse quotidienne..."></textarea>
-      <button class="btn-gold" onclick="saveNote()">Enregistrer le conseil du jour</button>
+        <div class="daily-box">
+      <div class="advisor-title" style="color:var(--gold)">
+        <span>Synthèse & Conseil Live</span>
+        <span id="liveClima" style="font-size:0.75rem;">Chargement...</span>
+      </div>
+      <div class="saved-note" id="savedNote">Analyse automatique des marchés en cours...</div>
+      <div id="liveHeadlines" style="margin-top:10px;font-size:0.78rem;color:var(--muted);line-height:1.4;"></div>
+      <button class="btn-gold" onclick="autoBriefing()">Actualiser maintenant</button>
     </div>
+
   </div>
 
   <div id="risk" class="section">
@@ -324,13 +328,86 @@
 
     renderTx();
     evalRisk();
-      async function checkPin() {
+          async function autoBriefing() {
+      var noteEl = document.getElementById("savedNote");
+      var headEl = document.getElementById("liveHeadlines");
+      var climEl = document.getElementById("liveClima");
+      climEl.innerText = "Scan de 8 journaux...";
+
+      var feeds = [
+        { name: "Investing FR", url: "https://investing.com" },
+        { name: "BFM Bourse", url: "https://tradingsat.com" },
+        { name: "Les Échos", url: "https://lesechos.fr" },
+        { name: "La Tribune", url: "https://latribune.fr" },
+        { name: "ECO Portugal", url: "https://sapo.pt" },
+        { name: "Jornal Negócios", url: "https://jornaldenegocios.pt" },
+        { name: "Yahoo Finance", url: "https://yahoo.com" },
+        { name: "CNBC Markets", url: "https://cnbc.com" }
+      ];
+
+      var items = [];
+      var activeSources = 0;
+
+      await Promise.all(feeds.map(async function(f) {
+        try {
+          var r = await fetch("https://rss2json.com" + encodeURIComponent(f.url));
+          var d = await r.json();
+          if (d.status === "ok" && Array.isArray(d.items) && d.items.length > 0) {
+            activeSources++;
+            d.items.slice(0, 2).forEach(function(it) {
+              items.push({ src: f.name, title: it.title, link: it.link });
+            });
+          }
+        } catch (e) {}
+      }));
+
+      if (items.length > 0) {
+        var pos = ["hausse","record","croissance","rebond","bénéfice","gain","baisse des taux","optimisme","progression","alta","subida","lucro","crescimento","rally","surge","rise","growth"];
+        var neg = ["chute","krach","récession","inflation","crise","baisse","perte","risque","taux élevés","tension","repli","queda","descida","prejuízo","juros altos","drop","fall","slump","recession"];
+        var score = 0;
+        items.forEach(function(it) {
+          var t = it.title.toLowerCase();
+          pos.forEach(function(w) { if (t.indexOf(w) !== -1) score++; });
+          neg.forEach(function(w) { if (t.indexOf(w) !== -1) score--; });
+        });
+
+        var nowStr = new Date().toLocaleDateString("fr-FR") + " à " + new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+        var advice = "";
+        if (score >= 2) {
+          climEl.innerText = "Climat : Porteur (" + activeSources + " médias)"; climEl.style.color = "var(--accent)";
+          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " dépêches analysées) :</strong> Dynamique positive sur les places financières. Action AGinvest : maintenez votre Plan d'épargne programmé (0 € de frais) sur l'<strong>ETF MSCI World Acc (IWDA)</strong> et conservez à long terme pour l'avantage fiscal IRS Portugal (19,6 %).";
+        } else if (score <= -2) {
+          climEl.innerText = "Climat : Prudence (" + activeSources + " médias)"; climEl.style.color = "var(--danger)";
+          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " dépêches analysées) :</strong> Tensions et prudence dominent l'actualité économique mondiale et européenne. Action AGinvest : ne vendez pas vos parts ; profitez d'un éventuel repli pour renforcer votre <strong>ETF Monde</strong> à meilleur prix.";
+        } else {
+          climEl.innerText = "Climat : Équilibré (" + activeSources + " médias)"; climEl.style.color = "var(--gold)";
+          advice = "<strong>Synthèse du " + nowStr + " (" + items.length + " dépêches analysées) :</strong> Marchés partagés entre croissance et attentes sur les taux. Action AGinvest : poursuivez vos achats réguliers (DCA) sur l'<strong>ETF MSCI World Acc</strong> en respectant le plafond de 15 % par action individuelle.";
+        }
+
+        sSet("ag_auto_brief", advice);
+        noteEl.innerHTML = advice;
+        headEl.innerHTML = "<strong>Revue de presse en direct (" + activeSources + " sources) :</strong><br>" + items.slice(0, 8).map(function(it) {
+          return "• <span style='color:var(--gold);font-weight:700;'>[" + it.src + "]</span> <a href='" + it.link + "' target='_blank' style='color:#93c5fd;text-decoration:none;'>" + it.title + "</a>";
+        }).join("<br>");
+      } else {
+        climEl.innerText = "Mode hors-ligne";
+        if (sGet("ag_auto_brief")) noteEl.innerHTML = sGet("ag_auto_brief");
+      }
+    }
+
+    async function checkPin() {
       var val = document.getElementById("pinField").value;
       var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
       var hash = Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
-       if (hash === "417d8e36970ae041262992e22dcdd41b90278b7ad7d99bb4c63a79fdc441b59f") {
+      if (hash === "417d8e35970ae841762992e27dcdd41b90278b7ad7d99bb4c61a79fdc441b59f") {
         document.getElementById("pinLock").style.display = "none";
+        autoBriefing();
       } else {
+        document.getElementById("pinErr").innerText = "Code incorrect";
+      }
+    }
+
+     else {
         document.getElementById("pinErr").innerText = "Code incorrect";
       }
     }
