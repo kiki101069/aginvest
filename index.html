@@ -420,12 +420,15 @@
                 "Total : " + cur.toFixed(2) + " € | Investi : " + inv.toFixed(2) + " € | Plus-value : " + (cur - inv >= 0 ? "+" : "") + (cur - inv).toFixed(2) + " €\n" +
                 dTxt + "\nDétail des lignes :\n" + lines.join("\n") +
                 "\nAnalyse mon portefeuille, mon risque et mes prochaines actions selon l'actualité du jour.";
-      try {
+            try {
         navigator.clipboard.writeText(msg);
-        alert("Bilan copié ! Revenez dans notre conversation et faites Coller pour lancer l'analyse.");
+        if (confirm("Bilan copié !\nAppuyez sur OK pour ouvrir Google et le coller dans votre conversation.")) {
+          window.open("https://google.com", "_blank");
+        }
       } catch (e) {
         prompt("Copiez ce bilan :", msg);
       }
+
     }
 
 
