@@ -101,6 +101,18 @@
       <div class="chk-row"><input type="checkbox"><span>Aucune action individuelle ne dépasse <strong>15 %</strong> de mon portefeuille.</span></div>
       <div class="chk-row"><input type="checkbox"><span>Je m'engage à ne pas vendre en cas de baisse temporaire (-15 % à -30 %).</span></div>
     </div>
+        <div class="card">
+      <h2>Calculateur de Rééquilibrage (Prochain dépôt)</h2>
+      <label>Montant que vous allez déposer (€)</label>
+      <div class="row">
+        <div><input type="number" id="rebAmount" value="50" oninput="calcRebalance()"></div>
+        <div><button class="btn-main" style="margin-top:0;" onclick="calcRebalance()">Calculer</button></div>
+      </div>
+      <div id="rebResult" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);font-size:0.82rem;line-height:1.45;color:#e2e8f0;">
+        Entrez un montant pour voir la répartition optimale.
+      </div>
+    </div>
+
   </div>
 
   <div id="portfolio" class="section">
@@ -172,6 +184,14 @@
         <div class="stat-box"><div class="stat-lbl">Économie PT</div><div class="stat-num" style="color:var(--accent)" id="simSaved">+0 €</div></div>
       </div>
     </div>
+        <div class="card">
+      <h2>Sauvegarde & Restauration des Données</h2>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Protégez votre historique en cas de changement de téléphone ou de nettoyage du navigateur.</p>
+      <button class="btn-main" onclick="exportBackup()">1. Copier mon code de sauvegarde</button>
+      <textarea id="backupField" placeholder="Collez ici un ancien code de sauvegarde pour restaurer..." style="min-height:60px;font-size:0.75rem;"></textarea>
+      <button class="btn-gold" onclick="importBackup()">2. Restaurer depuis le code collé</button>
+    </div>
+
   </div>
 
   <div id="tax" class="section">
@@ -343,6 +363,49 @@
 
     renderTx();
     evalRisk();
+        function calcRebalance() {
+      var dep = parseFloat(document.getElementById("rebAmount").value) || 0;
+      var tot = 0, stk = 0;
+      txs.forEach(function(t) { tot += t.val; if (t.type === "Dist") stk += t.val; });
+      var futTot = tot + dep;
+      var maxStk = futTot * 0.15;
+      var roomStk = Math.max(0, maxStk - stk);
+      var toStk = Math.min(dep, roomStk);
+      var toEtf = dep - toStk;
+      var el = document.getElementById("rebResult");
+      if (dep <= 0) { el.innerHTML = "Entrez un montant supérieur à 0 €."; return; }
+      if (stk > tot * 0.15) {
+        el.innerHTML = "<strong>Priorité Sécurité :</strong> Vos actions dépassent déjà 15 %. Placez <strong>100 % (" + dep.toFixed(2) + " €)</strong> sur l'<strong>ETF MSCI World Acc (IWDA)</strong>.";
+      } else {
+        el.innerHTML = "<strong>Répartition conseillée pour " + dep.toFixed(2) + " € :</strong><br>• <strong>" + toEtf.toFixed(2) + " €</strong> sur votre socle <strong>ETF Monde (IWDA)</strong><br>• Jusqu'à <strong>" + toStk.toFixed(2) + " €</strong> maximum sur une action individuelle (pour rester sous le plafond de 15 %).";
+      }
+    }
+
+    function exportBackup() {
+      var data = { txs: txs, hist: JSON.parse(sGet("ag_daily_hist")) || [], note: sGet("ag_auto_brief") || "" };
+      var code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+      var field = document.getElementById("backupField");
+      field.value = code;
+      field.select();
+      try { navigator.clipboard.writeText(code); alert("Code de sauvegarde copié ! Collez-le dans vos Notes ou WhatsApp pour le garder en sécurité."); }
+      catch (e) { alert("Code généré dans la case ci-dessous. Copiez-le manuellement."); }
+    }
+
+    function importBackup() {
+      var code = document.getElementById("backupField").value.trim();
+      if (!code) return;
+      try {
+        var data = JSON.parse(decodeURIComponent(escape(atob(code))));
+        if (Array.isArray(data.txs)) {
+          txs = data.txs;
+          sSet("ag_tx", JSON.stringify(txs));
+          if (data.hist) sSet("ag_daily_hist", JSON.stringify(data.hist));
+          renderTx(); evalRisk();
+          alert("Portefeuille restauré avec succès !");
+        }
+      } catch (e) { alert("Code de sauvegarde invalide."); }
+    }
+
                async function autoBriefing() {
       var noteEl = document.getElementById("savedNote");
       var headEl = document.getElementById("liveHeadlines");
