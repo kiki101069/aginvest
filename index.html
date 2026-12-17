@@ -349,11 +349,15 @@
       var climEl = document.getElementById("liveClima");
       climEl.innerText = "Recherche en cours...";
 
-                            var feeds = [
+                 var feeds = [
         { name: "ECO Portugal", url: atob("aHR0cHM6Ly9lY28uc2Fwby5wdC9mZWVkLw==") },
+        { name: "Jornal Negócios", url: atob("aHR0cHM6Ly93d3cuam9ybmFsZGVuZWdvY2lvcy5wdC9yc3M=") },
         { name: "Investing FR", url: atob("aHR0cHM6Ly9mci5pbnZlc3RpbmcuY29tL3Jzcy9uZXdzLnJzcw==") },
-        { name: "BFM Bourse", url: atob("aHR0cHM6Ly93d3cudHJhZGluZ3NhdC5jb20vcnNzL2FjdHVhbGl0ZXMueG1s") }
+        { name: "BFM Bourse", url: atob("aHR0cHM6Ly93d3cudHJhZGluZ3NhdC5jb20vcnNzL2FjdHVhbGl0ZXMueG1s") },
+        { name: "Les Échos", url: atob("aHR0cHM6Ly9zZXJ2aWNlcy5sZXNlY2hvcy5mci9yc3MvbGVzLWVjaG9zLWZpbmFuY2UtbWFyY2hlcy54bWw=") },
+        { name: "Yahoo Finance", url: atob("aHR0cHM6Ly9maW5hbmNlLnlhaG9vLmNvbS9uZXdzL3Jzc2luZGV4") }
       ];
+                 
 
 
       var items = [];
@@ -401,7 +405,7 @@
                sSet("ag_clima_score", score);
         sSet("ag_auto_brief", advice);
         noteEl.innerHTML = advice;
-        headEl.innerHTML = "<strong>Actualités économiques en direct :</strong><br>" + items.slice(0, 6).map(function(it) {
+        headEl.innerHTML = "<strong>Actualités économiques en direct :</strong><br>" + items.slice(0, 10).map(function(it) {
           return "• <span style='color:var(--gold);font-weight:700;'>[" + it.src + "]</span> <a href='" + it.link + "' target='_blank' style='color:#93c5fd;text-decoration:none;'>" + it.title + "</a>";
         }).join("<br>");
         renderTx();
