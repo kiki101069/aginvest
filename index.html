@@ -159,6 +159,8 @@
     <div class="card">
       <h2><span>Mes lignes</span><button class="btn-sm" onclick="resetTx()">Reset 100€</button></h2>
       <div id="txList"></div>
+            <button class="btn-gold" onclick="copyForAI()">Copier le bilan du jour pour l'IA</button>
+
     </div>
   </div>
     <div class="card">
@@ -405,6 +407,27 @@
         }
       } catch (e) { alert("Code de sauvegarde invalide."); }
     }
+        function copyForAI() {
+      var inv = 0, cur = 0, now = new Date();
+      var lines = txs.map(function(t) {
+        inv += t.amount; cur += t.val;
+        var y = Math.max(0, (now - new Date(t.date)) / 31557600000);
+        var rate = (ptRate(y) * 100).toFixed(1);
+        return "- " + t.name + " [" + t.type + "] : investi " + t.amount.toFixed(2) + " €, valeur " + t.val.toFixed(2) + " € (achat " + t.date + ", IRS PT " + rate + "%)";
+      });
+      var dTxt = document.getElementById("pfDaily").innerText;
+      var msg = "Bilan AGinvest du " + now.toLocaleDateString("fr-FR") + " :\n" +
+                "Total : " + cur.toFixed(2) + " € | Investi : " + inv.toFixed(2) + " € | Plus-value : " + (cur - inv >= 0 ? "+" : "") + (cur - inv).toFixed(2) + " €\n" +
+                dTxt + "\nDétail des lignes :\n" + lines.join("\n") +
+                "\nAnalyse mon portefeuille, mon risque et mes prochaines actions selon l'actualité du jour.";
+      try {
+        navigator.clipboard.writeText(msg);
+        alert("Bilan copié ! Revenez dans notre conversation et faites Coller pour lancer l'analyse.");
+      } catch (e) {
+        prompt("Copiez ce bilan :", msg);
+      }
+    }
+
 
                async function autoBriefing() {
       var noteEl = document.getElementById("savedNote");
